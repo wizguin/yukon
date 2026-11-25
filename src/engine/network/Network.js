@@ -24,17 +24,6 @@ export default class Network {
         this.worldName
     }
 
-    connectLogin(saveUsername, savePassword, onConnect) {
-        this.saveUsername = saveUsername
-        this.savePassword = savePassword
-
-        this.connect('Login', () => {
-            onConnect()
-        }, () => {
-            this.disconnect()
-        })
-    }
-
     connectGame(world, username, key) {
         // Only create token if save password is checked and space is available
         let createToken = this.savePassword && Object.keys(this.savedPenguins).length <= 6
