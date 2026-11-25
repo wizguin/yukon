@@ -194,16 +194,23 @@ export default class Login extends BaseScene {
         this.input.keyboard.on('keydown-ENTER', () => this.onLoginSubmit())
     }
 
-    onLoginSubmit() {
-        let username = this.usernameInput.text
-        let password = this.passwordInput.text
+    async onLoginSubmit() {
+        const username = this.usernameInput.text
+        const password = this.passwordInput.text
+
+        this.network.setSaveCredentials(this.checks.username.checked, this.checks.password.checked)
 
         this.interface.showLoading(`Logging in ${username}`)
         this.scene.stop()
 
-        this.network.connectLogin(this.checks.username.checked, this.checks.password.checked, () => {
-            this.network.send('login', { username: username, password: password })
-        })
+        try {
+            const { ok, json } = await this.network.sendLogin(username, password)
+
+            this.network.handleLogin(ok, json)
+
+        } catch (error) {
+            this.network.handleLoginConnectionError(error)
+        }
     }
 
     onCreateClick() {
