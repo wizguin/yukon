@@ -34,10 +34,9 @@ let config = {
         },
         proxy: [
             {
-                context: '/world/login',
+                context: '/api',
                 target: 'http://localhost:6111',
-                pathRewrite: { '^/world/login': '' },
-                ws: true
+                pathRewrite: { '^/api': '' }
             },
             {
                 context: '/world/blizzard',
