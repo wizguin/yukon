@@ -1,4 +1,5 @@
 import DataHandler from './DataHandler'
+import { fetchPost } from './fetch'
 
 import io from 'socket.io-client'
 
@@ -132,6 +133,66 @@ export default class Network {
         } else {
             return null
         }
+    }
+
+    // Login
+
+    setSaveCredentials(saveUsername, savePassword) {
+        this.saveUsername = saveUsername
+        this.savePassword = savePassword
+    }
+
+    sendLogin(username, password) {
+        return fetchPost('/api/login', { username, password })
+    }
+
+    sendTokenLogin(username, token) {
+        return fetchPost('/api/login/token', { username, token })
+    }
+
+    handleLogin(ok, json) {
+        if (ok) {
+            this.handleLoginSuccess(json)
+        } else {
+            this.handleLoginError(json?.error || 'There was an error')
+        }
+    }
+
+    handleLoginSuccess(json) {
+        this.game.scene.getScene('InterfaceController').hideLoading()
+        this.game.scene.start('Servers', json)
+    }
+
+    handleLoginError(error) {
+        this.game.scene.getScene('InterfaceController').hideLoading()
+
+        const sceneName = this.lastLoginScene || 'Login'
+        const scene = this.game.scene.getScene(sceneName)
+
+        scene.events.once('create', () => this.showLoginError(error))
+
+        this.game.scene.start(sceneName)
+    }
+
+    handleLoginConnectionError(error) {
+        console.error(error)
+
+        this.handleLoginError(
+            'Having trouble connecting? Please try again, or contact support if the problem continues.'
+        )
+    }
+
+    showLoginError(error) {
+        const scene = this.game.scene.getScene(this.lastLoginScene || 'Login')
+        const prompt = this.game.scene.getScene('InterfaceController').prompt
+
+        scene.events.emit('hideinput')
+
+        prompt.showError(error, 'Okay', () => {
+            scene.events.emit('showinput')
+
+            prompt.error.visible = false
+        })
     }
 
 }
